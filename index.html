@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>📱 Excel Qidiruv</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.19.2/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.4;
+            padding: 0;
+            min-height: 100vh;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        /* HEADER */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 15px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        /* MAIN CONTAINER */
+        .container {
+            padding: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+        
+        /* CARD STYLES */
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #444;
+        }
+        
+        .card-title i {
+            color: #667eea;
+        }
+        
+        /* FILE UPLOAD */
+        .upload-btn {
+            display: block;
+            width: 100%;
+            padding: 20px;
+            background: #f8f9ff;
+            border: 3px dashed #667eea;
+            border-radius: 12px;
+            text-align: center;
+            color: #667eea;
+            font-weight: 500;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 10px;
+        }
+        
+        .upload-btn:active {
+            background: #eef1ff;
+            transform: scale(0.98);
+        }
+        
+        .file-info {
+            background: #f0f7ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 10px;
+            border-left: 4px solid #667eea;
+            font-size: 0.9rem;
+        }
+        
+        .file-info div {
+            margin-bottom: 8px;
+        }
+        
+        .file-info div:last-child {
+            margin-bottom: 0;
+        }
+        
+        /* SEARCH INPUT */
+        .search-container {
+            position: relative;
+            margin-bottom: 15px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 18px 20px 18px 55px;
+            font-size: 1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.2rem;
+        }
+        
+        /* QUICK STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            background: white;
+            border-radius: 12px;
+            padding: 15px 10px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+        }
+        
+        /* FILTERS */
+        .filter-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .filter-select {
+            flex: 1;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: white;
+            font-size: 0.9rem;
+            color: #333;
+        }
+        
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 0;
+        }
+        
+        /* RESULTS */
+        .results-count {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding: 0 5px;
+        }
+        
+        .results-list {
+            max-height: 50vh;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            border-radius: 10px;
+            background: white;
+        }
+        
+        .result-item {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        
+        .result-field {
+            display: flex;
+            margin-bottom: 12px;
+            align-items: flex-start;
+        }
+        
+        .result-field:last-child {
+            margin-bottom: 0;
+        }
+        
+        .field-name {
+            font-weight: 600;
+            color: #444;
+            min-width: 100px;
+            font-size: 0.9rem;
+        }
+        
+        .field-value {
+            color: #666;
+            flex: 1;
+            font-size: 0.95rem;
+            word-break: break-word;
+            padding-left: 10px;
+        }
+        
+        .highlight {
+            background: #fff9c4;
+            padding: 1px 3px;
+            border-radius: 3px;
+            font-weight: 600;
+        }
+        
+        /* EMPTY STATE */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #999;
+        }
+        
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 15px;
+            color: #ccc;
+        }
+        
+        /* BOTTOM NAV */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 5px;
+            border-top: 1px solid #e0e0e0;
+            z-index: 100;
+            padding-bottom: max(15px, env(safe-area-inset-bottom));
+        }
+        
+        .nav-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 12px 5px;
+            border: none;
+            background: none;
+            color: #666;
+            font-size: 0.8rem;
+            border-radius: 10px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        
+        .nav-btn:active {
+            background: #f5f5f5;
+        }
+        
+        .nav-btn i {
+            font-size: 1.2rem;
+        }
+        
+        .nav-btn.active {
+            color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        /* MODAL */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 400px;
+            max-height: 80vh;
+            overflow: hidden;
+            animation: modalSlide 0.3s ease;
+        }
+        
+        @keyframes modalSlide {
+            from {
+                transform: translateY(100px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-body {
+            padding: 20px;
+            overflow-y: auto;
+            max-height: 60vh;
+        }
+        
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            color: #999;
+            cursor: pointer;
+        }
+        
+        /* LOADING */
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* ACTION BUTTONS */
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .action-btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .action-btn:active {
+            transform: scale(0.97);
+        }
+        
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .btn-success {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        /* TOUCH FRIENDLY */
+        .touch-btn {
+            min-height: 44px;
+            min-width: 44px;
+        }
+        
+        /* RESPONSIVE */
+        @media (max-width: 380px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 15px;
+            }
+            
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        /* HIGHLIGHT FOR SEARCH */
+        mark {
+            background: #fff9c4;
+            padding: 0 2px;
+            border-radius: 2px;
+        }
+    </style>
+</head>
+<body>
+    <!-- HEADER -->
+    <div class="header">
+        <h1>📱 Excel Qidiruv</h1>
+        <p>Faylingizdan tez qidiring</p>
+    </div>
+    
+    <!-- MAIN CONTENT -->
+    <div class="container">
+        <!-- UPLOAD CARD -->
+        <div class="card">
+            <div class="card-title">
+                <i>📁</i>
+                <span>Fayl yuklash</span>
+            </div>
+            
+            <button class="upload-btn touch-btn" id="uploadBtn">
+                <div>📤 Faylni bosing yoki torting</div>
+                <small style="font-size: 0.85rem; opacity: 0.8;">XLS, XLSX, CSV</small>
+            </button>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="display: none;">
+            
+            <div class="file-info" id="fileInfo" style="display: none;">
+                <div><strong>📄 Fayl:</strong> <span id="fileName"></span></div>
+                <div><strong>📊 Qatorlar:</strong> <span id="rowCount">0</span></div>
+                <div><strong>⏱️ Yuklangan:</strong> <span id="fileTime"></span></div>
+            </div>
+        </div>
+        
+        <!-- SEARCH CARD -->
+        <div class="card">
+            <div class="card-title">
+                <i>🔍</i>
+                <span>Qidirish</span>
+            </div>
+            
+            <div class="search-container">
+                <div class="search-icon">🔍</div>
+                <input type="text" 
+                       id="searchInput" 
+                       class="search-input touch-btn" 
+                       placeholder="Qidiruv so'zini yozing..."
+                       disabled>
+            </div>
+            
+            <!-- QUICK STATS -->
+            <div class="stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="totalRows">0</div>
+                    <div class="stat-label">Jami</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="totalColumns">0</div>
+                    <div class="stat-label">Ustun</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="foundResults">0</div>
+                    <div class="stat-label">Topildi</div>
+                </div>
+            </div>
+            
+            <!-- FILTERS -->
+            <div class="filter-row">
+                <select id="columnFilter" class="filter-select touch-btn" disabled>
+                    <option value="all">Barcha ustunlar</option>
+                </select>
+                <select id="searchType" class="filter-select touch-btn">
+                    <option value="contains">Matn ichida</option>
+                    <option value="exact">Aniq</option>
+                </select>
+            </div>
+            
+            <div class="checkbox-container">
+                <input type="checkbox" id="caseSensitive" class="touch-btn">
+                <label for="caseSensitive" style="font-size: 0.9rem;">Katta-kichik harflar</label>
+            </div>
+        </div>
+        
+        <!-- RESULTS CARD -->
+        <div class="card">
+            <div class="card-title">
+                <i>📋</i>
+                <span>Natijalar</span>
+            </div>
+            
+            <div class="results-count">
+                <div style="font-weight: 600; font-size: 0.95rem;">
+                    Topildi: <span id="resultsCount" style="color: #667eea;">0</span>
+                </div>
+                <div style="font-size: 0.85rem; color: #666;">
+                    <span id="searchSpeed">0ms</span>
+                </div>
+            </div>
+            
+            <div class="results-list" id="resultsList">
+                <div class="empty-state">
+                    <div>📁</div>
+                    <h4>Fayl yuklang</h4>
+                    <p>Excel fayl yuklang va qidiruvni boshlang</p>
+                </div>
+            </div>
+            
+            <!-- ACTION BUTTONS -->
+            <div class="action-buttons">
+                <button class="action-btn btn-secondary touch-btn" id="clearBtn">
+                    <span>🔄</span>
+                    <span>Tozalash</span>
+                </button>
+                <button class="action-btn btn-primary touch-btn" id="exportBtn" disabled>
+                    <span>📥</span>
+                    <span>Yuklash</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BOTTOM NAVIGATION -->
+    <div class="bottom-nav">
+        <button class="nav-btn active" id="navHome">
+            <span>🏠</span>
+            <span>Asosiy</span>
+        </button>
+        <button class="nav-btn" id="navSearch">
+            <span>🔍</span>
+            <span>Qidiruv</span>
+        </button>
+        <button class="nav-btn" id="navHistory">
+            <span>📚</span>
+            <span>Tarix</span>
+        </button>
+        <button class="nav-btn" id="navSettings">
+            <span>⚙️</span>
+            <span>Sozlamalar</span>
+        </button>
+    </div>
+    
+    <!-- LOADING OVERLAY -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <p>Fayl yuklanmoqda...</p>
+    </div>
+    
+    <!-- MODALS -->
+    <div class="modal" id="historyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>📚 Qidiruv tarixi</h3>
+                <button class="modal-close" id="closeHistory">×</button>
+            </div>
+            <div class="modal-body">
+                <div id="historyList">
+                    <p style="text-align: center; color: #999; padding: 20px;">
+                        Hali qidiruvlar mavjud emas
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="modal" id="settingsModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚙️ Sozlamalar</h3>
+                <button class="modal-close" id="closeSettings">×</button>
+            </div>
+            <div class="modal-body">
+                <div style="margin-bottom: 20px;">
+                    <h4 style="margin-bottom: 10px;">Qidiruv sozlamalari</h4>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="autoSearch">
+                        <label for="autoSearch">Avto qidiruv</label>
+                    </div>
+                    <div class="checkbox-container">
+                        <input type="checkbox" id="saveHistory" checked>
+                        <label for="saveHistory">Tarixni saqlash</label>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 style="margin-bottom: 10px;">Namuna ma'lumotlar</h4>
+                    <button class="action-btn btn-secondary touch-btn" id="loadSample" style="width: 100%;">
+                        <span>📊</span>
+                        <span>Namuna yuklash</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let data = [];
+        let columns = [];
+        let currentResults = [];
+        let searchHistory = [];
+        
+        // DOM Elements
+        const elements = {
+            uploadBtn: document.getElementById('uploadBtn'),
+            fileInput: document.getElementById('fileInput'),
+            fileInfo: document.getElementById('fileInfo'),
+            fileName: document.getElementById('fileName'),
+            rowCount: document.getElementById('rowCount'),
+            fileTime: document.getElementById('fileTime'),
+            searchInput: document.getElementById('searchInput'),
+            totalRows: document.getElementById('totalRows'),
+            totalColumns: document.getElementById('totalColumns'),
+            foundResults: document.getElementById('foundResults'),
+            resultsCount: document.getElementById('resultsCount'),
+            searchSpeed: document.getElementById('searchSpeed'),
+            resultsList: document.getElementById('resultsList'),
+            columnFilter: document.getElementById('columnFilter'),
+            searchType: document.getElementById('searchType'),
+            caseSensitive: document.getElementById('caseSensitive'),
+            exportBtn: document.getElementById('exportBtn'),
+            clearBtn: document.getElementById('clearBtn'),
+            loading: document.getElementById('loading'),
+            
+            // Navigation
+            navHome: document.getElementById('navHome'),
+            navSearch: document.getElementById('navSearch'),
+            navHistory: document.getElementById('navHistory'),
+            navSettings: document.getElementById('navSettings'),
+            
+            // Modals
+            historyModal: document.getElementById('historyModal'),
+            settingsModal: document.getElementById('settingsModal'),
+            closeHistory: document.getElementById('closeHistory'),
+            closeSettings: document.getElementById('closeSettings'),
+            historyList: document.getElementById('historyList'),
+            loadSample: document.getElementById('loadSample'),
+            autoSearch: document.getElementById('autoSearch'),
+            saveHistory: document.getElementById('saveHistory')
+        };
+        
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            setupEventListeners();
+            loadSavedSettings();
+            vibrate(); // Haptic feedback
+        });
+        
+        // Setup all event listeners
+        function setupEventListeners() {
+            // File upload
+            elements.uploadBtn.addEventListener('click', () => {
+                elements.fileInput.click();
+                vibrate();
+            });
+            
+            elements.uploadBtn.addEventListener('dragover', handleDragOver);
+            elements.uploadBtn.addEventListener('drop', handleFileDrop);
+            elements.fileInput.addEventListener('change', handleFileSelect);
+            
+            // Search
+            elements.searchInput.addEventListener('input', debounce(handleSearch, 300));
+            elements.columnFilter.addEventListener('change', handleSearch);
+            elements.searchType.addEventListener('change', handleSearch);
+            elements.caseSensitive.addEventListener('change', handleSearch);
+            
+            // Buttons
+            elements.exportBtn.addEventListener('click', exportResults);
+            elements.clearBtn.addEventListener('click', clearAll);
+            elements.loadSample.addEventListener('click', loadSampleData);
+            
+            // Navigation
+            elements.navHome.addEventListener('click', () => {
+                setActiveNav('navHome');
+                scrollToTop();
+                vibrate();
+            });
+            
+            elements.navSearch.addEventListener('click', () => {
+                setActiveNav('navSearch');
+                elements.searchInput.focus();
+                vibrate();
+            });
+            
+            elements.navHistory.addEventListener('click', () => {
+                setActiveNav('navHistory');
+                showHistory();
+                vibrate();
+            });
+            
+            elements.navSettings.addEventListener('click', () => {
+                setActiveNav('navSettings');
+                elements.settingsModal.classList.add('active');
+                vibrate();
+            });
+            
+            // Modal close
+            elements.closeHistory.addEventListener('click', () => {
+                elements.historyModal.classList.remove('active');
+            });
+            
+            elements.closeSettings.addEventListener('click', () => {
+                elements.settingsModal.classList.remove('active');
+                saveSettings();
+            });
+            
+            // Close modals on outside click
+            [elements.historyModal, elements.settingsModal].forEach(modal => {
+                modal.addEventListener('click', (e) => {
+                    if (e.target === modal) {
+                        modal.classList.remove('active');
+                    }
+                });
+            });
+            
+            // Settings
+            elements.autoSearch.addEventListener('change', saveSettings);
+            elements.saveHistory.addEventListener('change', saveSettings);
+        }
+        
+        // File handling
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            loadFile(file);
+        }
+        
+        function handleFileDrop(e) {
+            e.preventDefault();
+            elements.uploadBtn.style.background = '#f8f9ff';
+            
+            const file = e.dataTransfer.files[0];
+            if (!file) return;
+            
+            loadFile(file);
+            
+            // Reset style
+            setTimeout(() => {
+                elements.uploadBtn.style.background = '';
+            }, 300);
+        }
+        
+        function handleDragOver(e) {
+            e.preventDefault();
+            elements.uploadBtn.style.background = '#eef1ff';
+        }
+        
+        async function loadFile(file) {
+            showLoading(true);
+            
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const workbook = XLSX.read(arrayBuffer, { type: 'array' });
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                data = XLSX.utils.sheet_to_json(firstSheet);
+                
+                if (data.length > 0) {
+                    columns = Object.keys(data[0]);
+                    populateColumnFilter();
+                }
+                
+                updateFileInfo(file);
+                updateStats();
+                elements.searchInput.disabled = false;
+                elements.searchInput.placeholder = `Qidirish (${data.length})`;
+                elements.exportBtn.disabled = false;
+                
+                showToast(`✅ ${file.name} yuklandi!`);
+                
+                // Auto focus search
+                setTimeout(() => {
+                    elements.searchInput.focus();
+                }, 500);
+                
+            } catch (error) {
+                showToast(`❌ Xato: ${error.message}`);
+            }
+            
+            showLoading(false);
+        }
+        
+        // Search function
+        function handleSearch() {
+            const query = elements.searchInput.value.trim();
+            if (!query) {
+                showEmptyState();
+                return;
+            }
+            
+            const startTime = performance.now();
+            
+            const column = elements.columnFilter.value;
+            const searchType = elements.searchType.value;
+            const caseSensitive = elements.caseSensitive.checked;
+            
+            const results = data.filter(row => {
+                if (column === 'all') {
+                    return Object.values(row).some(val => 
+                        matchesSearch(String(val || ''), query, searchType, caseSensitive)
+                    );
+                } else {
+                    return matchesSearch(String(row[column] || ''), query, searchType, caseSensitive);
+                }
+            });
+            
+            const endTime = performance.now();
+            currentResults = results;
+            
+            displayResults(results, query, caseSensitive);
+            
+            // Update stats
+            elements.foundResults.textContent = results.length;
+            elements.resultsCount.textContent = results.length;
+            elements.searchSpeed.textContent = `${Math.round(endTime - startTime)}ms`;
+            
+            // Save to history
+            if (results.length > 0 && elements.saveHistory.checked) {
+                saveToHistory(query, results.length);
+            }
+        }
+        
+        function matchesSearch(text, query, type, caseSensitive) {
+            let searchText = caseSensitive ? text : text.toLowerCase();
+            let searchQuery = caseSensitive ? query : query.toLowerCase();
+            
+            switch(type) {
+                case 'exact': return searchText === searchQuery;
+                default: return searchText.includes(searchQuery);
+            }
+        }
+        
+        // Display results
+        function displayResults(results, query, caseSensitive) {
+            if (results.length === 0) {
+                elements.resultsList.innerHTML = `
+                    <div class="empty-state">
+                        <div>🔍</div>
+                        <h4>Natija topilmadi</h4>
+                        <p>"${query}" so'zi bo'yicha hech narsa topilmadi</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            results.forEach((row, index) => {
+                html += `
+                    <div class="result-item">
+                        <div style="margin-bottom: 15px; padding: 8px 12px; background: #f8f9ff; border-radius: 8px; font-size: 0.9rem; color: #667eea; font-weight: 600;">
+                            Natija ${index + 1}
+                        </div>
+                `;
+                
+                for (const [key, value] of Object.entries(row)) {
+                    let displayValue = String(value || '');
+                    
+                    if (query && displayValue.toLowerCase().includes(query.toLowerCase())) {
+                        const regex = new RegExp(`(${query})`, caseSensitive ? 'g' : 'gi');
+                        displayValue = displayValue.replace(regex, '<mark>$1</mark>');
+                    }
+                    
+                    html += `
+                        <div class="result-field">
+                            <div class="field-name">${key}:</div>
+                            <div class="field-value">${displayValue || '<em style="color:#999;">bo\'sh</em>'}</div>
+                        </div>
+                    `;
+                }
+                
+                html += `</div>`;
+            });
+            
+            elements.resultsList.innerHTML = html;
+            
+            // Scroll to results
+            elements.resultsList.scrollTop = 0;
+        }
+        
+        // Utility functions
+        function populateColumnFilter() {
+            elements.columnFilter.innerHTML = '<option value="all">Barcha ustunlar</option>';
+            columns.forEach(col => {
+                elements.columnFilter.innerHTML += `<option value="${col}">${col}</option>`;
+            });
+            elements.columnFilter.disabled = false;
+        }
+        
+        function updateFileInfo(file) {
+            elements.fileName.textContent = file.name;
+            elements.rowCount.textContent = data.length;
+            elements.fileTime.textContent = new Date().toLocaleTimeString();
+            elements.fileInfo.style.display = 'block';
+        }
+        
+        function updateStats() {
+            elements.totalRows.textContent = data.length;
+            elements.totalColumns.textContent = columns.length;
+            elements.foundResults.textContent = currentResults.length;
+            elements.resultsCount.textContent = currentResults.length;
+        }
+        
+        function showEmptyState() {
+            elements.resultsList.innerHTML = `
+                <div class="empty-state">
+                    <div>🔍</div>
+                    <h4>Qidirishni boshlang</h4>
+                    <p>Fayl yuklang va qidiruv so'zini kiriting</p>
+                </div>
+            `;
+            elements.foundResults.textContent = '0';
+            elements.resultsCount.textContent = '0';
+        }
+        
+        // Export results
+        function exportResults() {
+            if (currentResults.length === 0) {
+                showToast('Eksport qilish uchun natijalar topilmadi');
+                return;
+            }
+            
+            const ws = XLSX.utils.json_to_sheet(currentResults);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Natijalar");
+            XLSX.writeFile(wb, `qidiruv-natijalari-${new Date().getTime()}.xlsx`);
+            
+            showToast('✅ Natijalar yuklandi');
+            vibrate(100);
+        }
+        
+        // Clear all
+        function clearAll() {
+            if (!confirm('Barcha ma\'lumotlarni tozalashni istaysizmi?')) return;
+            
+            data = [];
+            columns = [];
+            currentResults = [];
+            
+            elements.fileInput.value = '';
+            elements.searchInput.value = '';
+            elements.searchInput.disabled = true;
+            elements.searchInput.placeholder = 'Avval fayl yuklang';
+            elements.exportBtn.disabled = true;
+            elements.columnFilter.disabled = true;
+            
+            elements.fileInfo.style.display = 'none';
+            elements.columnFilter.innerHTML = '<option value="all">Barcha ustunlar</option>';
+            
+            updateStats();
+            showEmptyState();
+            
+            showToast('🧹 Barcha ma\'lumotlar tozalandi');
+            vibrate();
+        }
+        
+        // Sample data
+        function loadSampleData() {
+            const sampleData = [
+                { ID: 1, Ism: 'Ali', Familiya: 'Valiyev', Yosh: '25', Shahar: 'Toshkent', Ish: 'Dasturchi' },
+                { ID: 2, Ism: 'Malika', Familiya: 'Karimova', Yosh: '28', Shahar: 'Samarqand', Ish: 'O\'qituvchi' },
+                { ID: 3, Ism: 'Botir', Familiya: 'Toshmatov', Yosh: '35', Shahar: 'Buxoro', Ish: 'Savdogar' },
+                { ID: 4, Ism: 'Dilnoza', Familiya: 'Rahmonova', Yosh: '30', Shahar: 'Andijon', Ish: 'Shifokor' },
+                { ID: 5, Ism: 'Javohir', Familiya: 'Saidov', Yosh: '32', Shahar: 'Farg\'ona', Ish: 'Muhandis' }
+            ];
+            
+            data = sampleData;
+            columns = Object.keys(sampleData[0]);
+            
+            populateColumnFilter();
+            updateStats();
+            elements.searchInput.disabled = false;
+            elements.searchInput.placeholder = `Qidirish (${data.length})`;
+            elements.exportBtn.disabled = false;
+            
+            elements.fileName.textContent = 'namuna-data.xlsx';
+            elements.rowCount.textContent = data.length;
+            elements.fileTime.textContent = new Date().toLocaleTimeString();
+            elements.fileInfo.style.display = 'block';
+            
+            showToast('✅ Namuna ma\'lumotlar yuklandi');
+            elements.settingsModal.classList.remove('active');
+            
+            setTimeout(() => {
+                elements.searchInput.focus();
+            }, 500);
+        }
+        
+        // History functions
+        function saveToHistory(query, count) {
+            const history = JSON.parse(localStorage.getItem('excelSearchHistory') || '[]');
+            
+            history.unshift({
+                query,
+                count,
+                time: new Date().toLocaleTimeString(),
+                date: new Date().toLocaleDateString()
+            });
+            
+            // Keep only last 20 items
+            localStorage.setItem('excelSearchHistory', JSON.stringify(history.slice(0, 20)));
+        }
+        
+        function showHistory() {
+            const history = JSON.parse(localStorage.getItem('excelSearchHistory') || '[]');
+            
+            if (history.length === 0) {
+                elements.historyList.innerHTML = `
+                    <p style="text-align: center; color: #999; padding: 20px;">
+                        Hali qidiruvlar mavjud emas
+                    </p>
+                `;
+            } else {
+                let html = '';
+                history.forEach((item, index) => {
+                    html += `
+                        <div style="padding: 15px; border-bottom: 1px solid #f0f0f0; background: ${index % 2 === 0 ? '#f9f9f9' : 'white'}; border-radius: 8px; margin-bottom: 10px;">
+                            <div style="font-weight: 600; color: #333; margin-bottom: 5px;">
+                                🔍 "${item.query}"
+                            </div>
+                            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; color: #666;">
+                                <span>${item.count} ta natija</span>
+                                <span>${item.time} ${item.date}</span>
+                            </div>
+                        </div>
+                    `;
+                });
+                elements.historyList.innerHTML = html;
+            }
+            
+            elements.historyModal.classList.add('active');
+        }
+        
+        // Settings
+        function loadSavedSettings() {
+            const settings = JSON.parse(localStorage.getItem('excelSearchSettings') || '{}');
+            
+            if (settings.autoSearch !== undefined) {
+                elements.autoSearch.checked = settings.autoSearch;
+            }
+            
+            if (settings.saveHistory !== undefined) {
+                elements.saveHistory.checked = settings.saveHistory;
+            }
+        }
+        
+        function saveSettings() {
+            const settings = {
+                autoSearch: elements.autoSearch.checked,
+                saveHistory: elements.saveHistory.checked
+            };
+            
+            localStorage.setItem('excelSearchSettings', JSON.stringify(settings));
+        }
+        
+        // UI Helpers
+        function showLoading(show) {
+            elements.loading.classList.toggle('active', show);
+        }
+        
+        function showToast(message) {
+            // Create toast element
+            const toast = document.createElement('div');
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                left: 50%;
+                transform: translateX(-50%);
+                background: rgba(0,0,0,0.8);
+                color: white;
+                padding: 12px 24px;
+                border-radius: 25px;
+                font-size: 0.9rem;
+                z-index: 1000;
+                animation: toastSlide 0.3s ease;
+            `;
+            toast.textContent = message;
+            
+            document.body.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.style.animation = 'toastSlide 0.3s ease reverse';
+                setTimeout(() => {
+                    document.body.removeChild(toast);
+                }, 300);
+            }, 2000);
+        }
+        
+        function setActiveNav(navId) {
+            // Remove active class from all nav buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            // Add active class to clicked button
+            document.getElementById(navId).classList.add('active');
+        }
+        
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function vibrate(duration = 50) {
+            if (navigator.vibrate) {
+                navigator.vibrate(duration);
+            }
+        }
+        
+        // Debounce for search
+        function debounce(func, wait) {
+            let timeout;
+            return function executedFunction(...args) {
+                const later = () => {
+                    clearTimeout(timeout);
+                    func(...args);
+                };
+                clearTimeout(timeout);
+                timeout = setTimeout(later, wait);
+            };
+        }
+        
+        // Add CSS for toast animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes toastSlide {
+                from {
+                    transform: translateX(-50%) translateY(-100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(-50%) translateY(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
